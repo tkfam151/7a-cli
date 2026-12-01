@@ -8,6 +8,7 @@ const SB_KEY = (CFG.supabaseKey || "").trim();
 const CLASS_NAME = CFG.className || "Classroom";
 const $app = document.getElementById("app");
 const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 // ---------- storage of the login on this device ----------
 const store = {
@@ -64,17 +65,32 @@ async function withBusy(btn, label, fn) {
 function signOutLocal() { session = null; store.set(null); }
 
 // ---------- routing ----------
-let view = "stream";
+// Tabs. Other files (proofs.js, barmodel.js, timer.js) add themselves with VIEWS.push(...).
+// roles: who sees the tab. render(): draws it into $app. Use setCleanup() to stop timers when leaving.
+const VIEWS = [
+  { id: "stream", label: "Stream", order: 10, roles: ["admin", "student"], render: () => renderStream() },
+  { id: "people", label: "People", order: 90, roles: ["admin"], render: () => renderPeople() },
+];
+let view = (location.hash || "").slice(1) || "stream";
 let pollTimer = null;
+let cleanup = null;
+function setCleanup(fn) { cleanup = fn; }
 
 function render() {
   clearInterval(pollTimer);
+  if (cleanup) { try { cleanup(); } catch {} cleanup = null; }
+  document.body.classList.remove("wide");
   document.title = CLASS_NAME + " Classroom";
   $("#brandName").textContent = CLASS_NAME;
   if (!SB_URL || !SB_KEY) return renderNotConfigured();
   if (!session) return renderLogin();
   if (session.role === "creator") return renderCreator();
-  return view === "people" && session.role === "admin" ? renderPeople() : renderStream();
+  const tabs = VIEWS.filter((v) => v.roles.includes(session.role)).sort((a, b) => a.order - b.order);
+  let current = tabs.find((t) => t.id === view);
+  if (!current) { current = tabs[0]; view = current.id; }
+  if (location.hash.slice(1) !== view) history.replaceState(null, "", "#" + view);
+  showTopbar(tabs);
+  current.render();
 }
 
 function showTopbar(tabs) {
@@ -83,8 +99,9 @@ function showTopbar(tabs) {
   $("#meName").textContent = session.display_name;
   $("#meAvatar").outerHTML = avatar(session.display_name).replace('class="avatar ', 'id="meAvatar" class="avatar ');
   $("#tabs").innerHTML = tabs.map((t) => `<button data-view="${t.id}" class="${t.id === view ? "on" : ""}">${t.label}</button>`).join("");
-  $("#tabs").onclick = (e) => { const v = e.target.dataset.view; if (v) { view = v; render(); } };
+  $("#tabs").onclick = (e) => { const v = e.target.dataset.view; if (v && v !== view) { location.hash = v; } };
 }
+window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (v && v !== view) { view = v; render(); } });
 function hideTopbar() { $("#topbar").hidden = true; }
 
 $("#logout").onclick = async () => {
@@ -231,7 +248,6 @@ const openComments = new Set();
 
 async function renderStream() {
   const isAdmin = session.role === "admin";
-  showTopbar(isAdmin ? [{ id: "stream", label: "Stream" }, { id: "people", label: "People" }] : [{ id: "stream", label: "Stream" }]);
   $app.innerHTML = `
     <section class="banner"><h1>${esc(CLASS_NAME)}</h1><p>${esc(CFG.classSubtitle || "")}</p></section>
     <div class="stream">
@@ -337,7 +353,6 @@ $app.addEventListener("submit", async (e) => {
 
 // ---------- people (admin) ----------
 async function renderPeople() {
-  showTopbar([{ id: "stream", label: "Stream" }, { id: "people", label: "People" }]);
   $app.innerHTML = `<div class="people">
     <div class="card pad">
       <h3 style="margin:0 0 14px;font-weight:500">Add an account</h3>
@@ -396,4 +411,5 @@ document.addEventListener("click", async (e) => {
   } catch (err) { alert(err.message); }
 });
 
-render();
+// Runs after every <script> on the page has loaded, so all tabs are registered.
+document.addEventListener("DOMContentLoaded", render);

@@ -1,6 +1,10 @@
 # SISB 7A Classroom
 
-A simple class website where the teacher posts announcements and students read and comment on them.
+A simple class website where the teacher posts announcements and students read and comment on them, plus three maths tools:
+
+- **Proofs**: you write a proof or worked solution in the right order; students get the steps shuffled, drag them into order, and press **Check**. If a step is out of place, the chain turns green up to that point and shows exactly where it breaks. You can see who has solved each one.
+- **Bar models**: draw Singapore-style bar models: split bars into equal units, resize parts by dragging, add braces with labels, use dashed parts for unknowns, then download a PNG (with an optional transparent background or a 1920×1080 version for videos).
+- **Exam timer** (teacher only): a projector countdown board with sections, warnings at 10 and 5 minutes, and extra time for individual students.
 The website runs on **GitHub Pages** (free). Accounts and posts are saved in **Supabase** (free).
 
 ## Who logs in with what
@@ -9,7 +13,7 @@ The website runs on **GitHub Pages** (free). Accounts and posts are saved in **S
 |---|---|---|
 | `sisb` / `sisb7a` | Shared sign-up login for students | **Only** create new student accounts |
 | Each student's own account | Students | Read announcements, write class comments |
-| `tonkla` (you pick the password the first time) | Teacher / admin | Post and delete announcements, add/remove accounts, reset passwords, delete comments |
+| `tonkla` (you pick the password the first time) | Teacher / admin | Post and delete announcements, add/remove accounts, reset passwords, delete comments, create proofs and see results, use the exam timer |
 
 ## Setup (one time)
 
@@ -45,10 +49,16 @@ Give students the website link and the sign-up login **sisb** / **sisb7a**. Each
 2. Fills in their name, a username and a password, then clicks **Create account**.
 3. Clicks **Sign in with my new account** to see the announcements.
 
+## Updating an existing site
+When a new version of `setup.sql` comes out (for example, the one that added **Proofs**), copy all of it into Supabase → **SQL Editor** again and click **Run**. It only adds what's missing, so accounts, announcements and results are kept.
+
 ## Everyday use
 - **Post**: sign in as `tonkla` → **Stream** → *Announce something to your class* → **Post**.
 - **Add an account yourself / remove a student / reset a forgotten password**: sign in as `tonkla` → **People**.
 - Students' pages check for new announcements every 30 seconds.
+- **Make a proof**: **Proofs** → **+ New proof**. Type one step per box (or **Paste many steps**, one per line; put `|` before a reason, e.g. `∠a = ∠b | vertically opposite`). Tick **any order** on a step that could swap with the one above it (like two "Given" lines). Untick **Show to students** to keep a draft hidden. Editing the steps later clears that proof's results.
+- **Bar models**: start from a template, click a part to label/split/colour it, Shift+click several parts to add a brace over them. Drag a part's right edge to resize, drag a bar up/down to reorder. Ctrl+Z undoes. Each person's drawing is saved in their own browser.
+- **Exam timer**: set the sections and any extra time on the right, press **Start** (or Space), then **⛶ Present** (or F) for full screen on the projector. The buttons hide when the mouse is still. It beeps at 10 min, 5 min and time up (untick to silence). Extra time is added to each section, and after the main time ends the board keeps counting for those students. Refreshing the page doesn't lose the time. The timer runs on the computer you start it on.
 
 ## Good to know
 - Passwords are stored scrambled (hashed), and the database only allows the actions in the table above.
