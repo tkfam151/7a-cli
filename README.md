@@ -5,6 +5,7 @@ A simple class website where the teacher posts announcements and students read a
 - **Proofs**: you write a proof or worked solution in the right order; students get the steps shuffled, drag them into order, and press **Check**. If a step is out of place, the chain turns green up to that point and shows exactly where it breaks. You can see who has solved each one.
 - **Bar models**: draw Singapore-style bar models: split bars into equal units, resize parts by dragging, add braces with labels, use dashed parts for unknowns, then download a PNG (with an optional transparent background or a 1920×1080 version for videos).
 - **Exam timer** (teacher only): a projector countdown board with sections, warnings at 10 and 5 minutes, and extra time for individual students.
+
 The website runs on **GitHub Pages** (free). Accounts and posts are saved in **Supabase** (free).
 
 ## Who logs in with what
